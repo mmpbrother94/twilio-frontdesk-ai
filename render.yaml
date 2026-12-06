@@ -1,0 +1,32 @@
+# One-click deploy to Render (https://render.com) as a Blueprint.
+# In Render: New + -> Blueprint -> connect this GitHub repo. Render reads this file.
+# Then open the service's "Environment" tab and paste the secret values
+# (the ones marked sync:false below). Never commit real keys to the repo.
+#
+# Render's free web service supports WebSockets (needed for Twilio Conversation
+# Relay). Note: free instances sleep after ~15 min idle and cold-start in ~1 min,
+# so open the service URL once to wake it right before recording your demo call.
+services:
+  - type: web
+    name: twilio-frontdesk-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ANTHROPIC_API_KEY      # paste in the Render dashboard (secret)
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-5-5
+      - key: TWILIO_ACCOUNT_SID     # paste in the Render dashboard (secret)
+        sync: false
+      - key: TWILIO_AUTH_TOKEN      # paste in the Render dashboard (secret)
+        sync: false
+      - key: TWILIO_PHONE_NUMBER    # e.g. +1XXXXXXXXXX
+        sync: false
+      - key: PUBLIC_HOST            # your Render host, e.g. twilio-frontdesk-ai.onrender.com
+        sync: false
+      - key: BUSINESS_NAME
+        value: Bright Smile Dental
+      - key: BUSINESS_TIMEZONE
+        value: America/New_York

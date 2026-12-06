@@ -102,6 +102,24 @@ Receptionist: You're booked, Asha — cleaning tomorrow at 2:00 PM, confirmation
 
 ---
 
+## Deploy to the cloud (Render)
+
+This repo ships a [`render.yaml`](render.yaml) Blueprint. To host it so Twilio can
+reach it without ngrok:
+
+1. Sign in at [render.com](https://render.com) and click **New + -> Blueprint**.
+2. Connect this GitHub repo. Render reads `render.yaml` and creates the web service.
+3. Open the service's **Environment** tab and paste your secrets: `ANTHROPIC_API_KEY`,
+   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, and set
+   `PUBLIC_HOST` to the service's own host (e.g. `twilio-frontdesk-ai.onrender.com`).
+4. After it deploys, set your Twilio number's voice webhook to
+   `https://<PUBLIC_HOST>/voice` (POST), then call the number.
+
+> Render's free tier sleeps after ~15 min idle and cold-starts in ~1 min — open the
+> service URL once to wake it right before a live demo call.
+
+See [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) for a word-for-word recording script.
+
 ## For judges
 
 - **Dial:** `+1 (XXX) XXX-XXXX`  ← _put your live Twilio number here before submitting_
