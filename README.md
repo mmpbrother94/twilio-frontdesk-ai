@@ -121,6 +121,32 @@ reach it without ngrok:
 
 See [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) for a word-for-word recording script.
 
+## Other hosting options
+
+Conversation Relay needs a public **WebSocket** endpoint. Any of these work:
+
+### Easiest for recording the demo: run locally + ngrok (no cloud account)
+```bash
+uvicorn app.main:app --port 8080          # terminal 1 (needs your .env filled in)
+ngrok http 8080                            # terminal 2
+```
+Put the ngrok host into `PUBLIC_HOST`, restart the server, point the Twilio webhook
+at `https://<ngrok-host>/voice`, and call the number. Your laptop must stay on and
+online while judges might call, so use a cloud host (below) for the judging window.
+
+### Railway (cloud, WebSocket-friendly)
+This repo ships a [`Procfile`](Procfile) and [`railway.json`](railway.json).
+1. Sign in at [railway.app](https://railway.app) with GitHub.
+2. **New Project -> Deploy from GitHub repo** -> pick `twilio-frontdesk-ai`.
+3. In the service's **Variables** tab, add: `GEMINI_API_KEY`, `TWILIO_ACCOUNT_SID`,
+   `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, and `PUBLIC_HOST` (set it to the
+   domain Railway gives you under **Settings -> Networking -> Generate Domain**).
+4. Point the Twilio webhook at `https://<your-railway-domain>/voice` (POST).
+
+### Fly.io
+Also works (WebSocket support, free allowance). Use the same `Procfile` start
+command; run `fly launch` and set the same environment variables with `fly secrets set`.
+
 ## For judges
 
 - **Dial:** `+1 (XXX) XXX-XXXX`  ← _put your live Twilio number here before submitting_
