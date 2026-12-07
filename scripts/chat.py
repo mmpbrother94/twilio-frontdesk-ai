@@ -1,7 +1,7 @@
 """Talk to the receptionist in your terminal - no phone or Twilio needed.
 
 Great for developing and for recording a quick logic demo. Requires only
-ANTHROPIC_API_KEY to be set (in your shell or .env).
+GEMINI_API_KEY to be set (in your shell or .env).
 
     python -m scripts.chat
 """

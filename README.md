@@ -25,20 +25,20 @@ flowchart LR
     C -- TwiML: Connect ConversationRelay --> B
     B <-- live audio --> D[Twilio Conversation Relay<br/>STT + TTS + turn-taking]
     D <-- JSON over WebSocket /ws --> C
-    C --> E[VoiceAgent<br/>Claude + tool use]
+    C --> E[VoiceAgent<br/>Gemini + tool use]
     E --> F[(SQLite booking store)]
     E --> G[Twilio SMS<br/>confirmation text]
 ```
 
 1. Caller dials the Twilio number → Twilio requests **`POST /voice`**.
 2. We return TwiML that opens a **`<ConversationRelay>`** WebSocket to **`/ws`**.
-3. Twilio streams the caller's transcribed speech to `/ws`; we stream back text,
-   which Twilio speaks. Claude drives the conversation and calls booking tools.
+3. Twilio streams the caller's transcribed speech to `/ws`; we send back text,
+   which Twilio speaks. Gemini drives the conversation and calls booking tools.
 4. On a successful booking, the caller gets an **SMS confirmation**.
 
 ### Why it should win
-- **Real-time & interruptible** — replies stream token-by-token; the caller can
-  talk over the agent (barge-in) and it stops.
+- **Real-time & interruptible** — the caller can talk over the agent (barge-in)
+  and it stops speaking immediately.
 - **Does real work** — not a demo chatbot: it reads/writes a real schedule, blocks
   taken slots, enforces opening hours and a lead-time buffer, and confirms by SMS.
 - **Natural call design** — one question at a time, speaks dates/times the human
@@ -54,7 +54,7 @@ flowchart LR
 |---|---|
 | Telephony / voice | **Twilio Conversation Relay** (STT, TTS, turn-taking) |
 | Server | **FastAPI** + Uvicorn (async WebSocket) |
-| Intelligence | **Anthropic Claude** with tool use, streamed |
+| Intelligence | **Google Gemini** (2.5 Flash) with function calling |
 | Data | **SQLite** (stdlib — zero setup for judges) |
 | Confirmations | **Twilio Programmable SMS** |
 
@@ -62,11 +62,12 @@ flowchart LR
 
 ## Quick start — try the brain in 60 seconds (no phone, no Twilio)
 
-You only need an Anthropic API key for this.
+You only need a **free Gemini API key** for this — grab one at
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env          # then put your ANTHROPIC_API_KEY in .env
+cp .env.example .env          # then put your GEMINI_API_KEY in .env
 python -m scripts.seed        # optional: seed a couple of bookings
 python -m scripts.chat        # chat with the receptionist in your terminal
 ```
@@ -109,7 +110,7 @@ reach it without ngrok:
 
 1. Sign in at [render.com](https://render.com) and click **New + -> Blueprint**.
 2. Connect this GitHub repo. Render reads `render.yaml` and creates the web service.
-3. Open the service's **Environment** tab and paste your secrets: `ANTHROPIC_API_KEY`,
+3. Open the service's **Environment** tab and paste your secrets: `GEMINI_API_KEY`,
    `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, and set
    `PUBLIC_HOST` to the service's own host (e.g. `twilio-frontdesk-ai.onrender.com`).
 4. After it deploys, set your Twilio number's voice webhook to
@@ -132,7 +133,7 @@ See [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) for a word-for-word recording script.
 ```
 app/
   main.py       FastAPI: /voice TwiML + /ws Conversation Relay WebSocket
-  agent.py      VoiceAgent: Claude streaming + tool-use loop
+  agent.py      VoiceAgent: Gemini + tool-use loop
   prompts.py    System prompt + tool schemas
   booking.py    SQLite availability + book/cancel logic
   business.py   The business profile (edit this to re-skin the agent)
@@ -163,7 +164,7 @@ python -m pytest -q
    to show real-time barge-in.
 4. **1:45–2:15** — Cancel a booking with its confirmation number.
 5. **2:15–2:45** — 10-second architecture slide: Caller → Twilio Conversation Relay
-   → FastAPI `/ws` → Claude + tools → SQLite + SMS.
+   → FastAPI `/ws` → Gemini + tools → SQLite + SMS.
 6. **2:45–3:00** — One line on impact: *"Every missed call is missed revenue —
    FrontDesk AI answers them, 24/7, for the price of a phone number."*
 
